@@ -76,21 +76,14 @@ for i = 1, 10 do
         end
     end)
 
-    -- Super + SHIFT + [0-9]: Move window to workspace (or between special slots if in special)
-    hl.bind(mainMod .. " + SHIFT + " .. key, function()
-        local sp = hl.get_active_special_workspace()
-        if is_multi_special(sp) then
-            hl.dispatch(hl.dsp.window.move({ workspace = "special:s" .. i }))
-        else
-            hl.dispatch(hl.dsp.window.move({ workspace = i }))
-        end
+    -- Super + SHIFT + [0-9]: Move active window to regular workspace [i]
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+
+    -- Super + CTRL + SHIFT + [0-9]: Move active window to special workspace slot special:s[i]
+    hl.bind(mainMod .. " + CTRL + SHIFT + " .. key, function()
+        last_special = "s" .. i
+        hl.dispatch(hl.dsp.window.move({ workspace = "special:s" .. i }))
     end)
-
-    -- Super + CTRL + SHIFT + [0-9]: Send window directly to special slot special:s[i]
-    hl.bind(mainMod .. " + CTRL + SHIFT + " .. key, hl.dsp.window.move({ workspace = "special:s" .. i }))
-
-    -- Super + CTRL + [0-9]: Send window from special workspace back to regular workspace [i]
-    hl.bind(mainMod .. " + CTRL + " .. key, hl.dsp.window.move({ workspace = i }))
 end
 
 -- Dedicated & extra scratchpads
