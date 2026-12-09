@@ -63,3 +63,19 @@ tooltip {
     padding: 0;
     margin: 0;
 }
+
+/* SwayNC Notification Indicator */
+#custom-notification {
+    color: @foreground;
+    padding: 0.1rem 0.6rem;
+}
+
+#custom-notification.notification {
+    color: @color6;
+    font-weight: bold;
+}
+
+#custom-notification.dnd-none,
+#custom-notification.dnd-notification {
+    color: @color8;
+}

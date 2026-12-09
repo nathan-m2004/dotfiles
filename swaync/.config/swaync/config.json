@@ -1,30 +1,137 @@
 {
-    "$schema": "/etc/xdg/swaync/configSchema.json",
-    "cssPriority": "user",
-    "positionX": "right",
-    "positionY": "top",
-    "control-center-width": 600,
-    "fit-to-screen": true,
-    "notification-grouping": false,
+  "$schema": "/etc/xdg/swaync/configSchema.json",
+  "ignore-gtk-theme": true,
+  "cssPriority": "user",
+  "positionX": "right",
+  "positionY": "top",
+  "layer": "overlay",
+  "control-center-layer": "top",
+  "layer-shell": true,
+  "layer-shell-cover-screen": true,
 
-    "notification-icon-size": 64,
-    "notification-body-image-height": 128,
-    "notification-body-image-width": 200,
+  "control-center-margin-top": 8,
+  "control-center-margin-bottom": 8,
+  "control-center-margin-right": 8,
+  "control-center-margin-left": 0,
+  "control-center-width": 460,
+  "control-center-height": 720,
+  "notification-window-width": 420,
+  "fit-to-screen": true,
 
-    "timeout": 4,
-    "timeout-low": 2,
-    "timeout-critical": 6,
+  "notification-grouping": true,
+  "relative-timestamps": true,
+  "keyboard-shortcuts": true,
+  "notification-2fa-action": true,
+  "notification-inline-replies": false,
+  "image-visibility": "when-available",
+  "transition-time": 180,
+  "hide-on-clear": false,
+  "hide-on-action": true,
+  "text-empty": "Sem notificações",
 
-    "widgets": ["title", "dnd", "notifications"],
+  "notification-body-image-height": 120,
+  "notification-body-image-width": 200,
 
-    "widget-config": {
-        "title": {
-            "text": "Notifications",
-            "clear-all-button": true,
-            "button-text": "Clear"
-        },
-        "dnd": {
-            "text": "Do Not Disturb"
-        }
+  "timeout": 5,
+  "timeout-low": 3,
+  "timeout-critical": 0,
+
+  "script-fail-notify": false,
+  "scripts": {
+    "inspect-work-notifications": {
+      "app-name": "(?i)(firefox|antigravity)",
+      "exec": "bash ~/.config/swaync/scripts/log-notifications.sh"
     }
+  },
+
+  "notification-visibility": {
+    "tiflux-meus-chamados-body": {
+      "state": "enabled",
+      "override-urgency": "critical",
+      "app-name": "(?i)firefox",
+      "body": "(?i)(atribu[íi]d[oa] a voc[êe]|seu chamado|seus chamados|mencionou voc[êe]|marcou voc[êe]|respondeu.*seu|voc[êe] foi)"
+    },
+    "tiflux-meus-chamados-summary": {
+      "state": "enabled",
+      "override-urgency": "critical",
+      "app-name": "(?i)firefox",
+      "summary": "(?i)(atribu[íi]d[oa] a voc[êe]|seu chamado|seus chamados|mencionou voc[êe]|marcou voc[êe])"
+    },
+    "tiflux-outros-chamados-summary": {
+      "state": "muted",
+      "override-urgency": "low",
+      "app-name": "(?i)firefox",
+      "summary": "(?i)(tiflux|chamado|ticket)"
+    },
+    "tiflux-outros-chamados-body": {
+      "state": "muted",
+      "override-urgency": "low",
+      "app-name": "(?i)firefox",
+      "body": "(?i)(tiflux|app\\.tiflux\\.com|chamado\\s*#?\\d+)"
+    },
+    "antigravity-important": {
+      "state": "enabled",
+      "override-urgency": "normal",
+      "app-name": "(?i)antigravity"
+    },
+    "spotify-transient": {
+      "state": "transient",
+      "app-name": "(?i)spotify"
+    }
+  },
+
+  "widgets": [
+    "title",
+    "dnd",
+    "buttons-grid",
+    "mpris",
+    "notifications"
+  ],
+
+  "widget-config": {
+    "title": {
+      "text": "Notificações",
+      "clear-all-button": true,
+      "button-text": "Limpar"
+    },
+    "dnd": {
+      "text": "Não Perturbe"
+    },
+    "buttons-grid": {
+      "buttons-per-row": 4,
+      "actions": [
+        {
+          "label": "󰍭",
+          "type": "toggle",
+          "active": false,
+          "command": "sh -c 'wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle'",
+          "update-command": "sh -c 'wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED && echo true || echo false'"
+        },
+        {
+          "label": "󰖔",
+          "type": "button",
+          "command": "sh -c '~/.config/waybar/toggle_sunset.sh'"
+        },
+        {
+          "label": "󰞋",
+          "type": "button",
+          "command": "sh -c 'firefox https://app.tiflux.com &'"
+        },
+        {
+          "label": "󰑐",
+          "type": "button",
+          "command": "sh -c '~/.config/waybar/restart_waybar.sh'"
+        }
+      ]
+    },
+    "mpris": {
+      "blacklist": [],
+      "autohide": true,
+      "show-album-art": "always",
+      "loop-carousel": false
+    },
+    "notifications": {
+      "vexpand": true
+    }
+  }
 }

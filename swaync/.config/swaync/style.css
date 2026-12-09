@@ -1,105 +1,289 @@
 @import "../../.cache/wal/colors-waybar.css";
 
-/* --- UNIVERSAL RESET --- */
-/* This kills every default GTK style, border, and shadow */
+:root {
+  --cc-bg: alpha(@background, 0.72);
+  --noti-border-color: alpha(@color4, 0.35);
+  --noti-bg-color: alpha(@background, 0.82);
+  --noti-bg-hover-color: alpha(@color1, 0.45);
+  --noti-bg-low-color: alpha(@background, 0.55);
+  --noti-critical-accent: #ff5555;
+  --text-color: @foreground;
+  --text-color-muted: alpha(@foreground, 0.68);
+  --border-radius: 8px;
+}
+
 * {
-    all: unset;
-    font-family: "RobotoMono Nerd Font", monospace;
-    font-size: 12px;
+  font-family: "RobotoMono Nerd Font", monospace;
+  font-size: 13px;
 }
 
-/* --- BASE LAYOUT REPAIRS --- */
-/* 'unset' breaks layout flow, so we must tell GTK how to stack things again */
+notificationwindow,
+blankwindow {
+  background: transparent;
+}
 
-/* The Main Window */
+/* --- Control Center --- */
 .control-center {
-    padding: 4rem 2rem;
-    background: alpha(@background, 0.35); /* Dark background so you can see white text */
-    color: @foreground;
-    border: 1px solid alpha(@background, 0.15);
+  background: var(--cc-bg);
+  color: var(--text-color);
+  border: 1px solid alpha(@color4, 0.35);
+  border-radius: var(--border-radius);
+  padding: 10px;
 }
 
-/* Vertical Stacking */
-.widget-title,
-.widget-dnd,
-.widget-notifications {
-    display: flex;
-    flex-direction: row;
-    margin-bottom: 4rem; /* Space between widgets */
+.control-center .control-center-list {
+  background: transparent;
 }
 
-/* --- VISIBILITY FIXES --- */
-/* Without this, text would be invisible or size 0 */
-
-/* Global Text Color */
-label,
-button {
-    font-weight: bold;
+.control-center .control-center-list-placeholder {
+  color: var(--text-color-muted);
+  font-size: 13px;
 }
 
-/* Buttons (Clear All, DND Toggle) */
-button {
-    border-radius: 12px;
-    color: @background;
-    background: @foreground;
-    padding: 0.5rem;
+/* --- Widgets --- */
+.widget {
+  margin: 4px 2px;
+  padding: 6px 8px;
 }
 
-/* Notification List Container */
-.notification-row {
-    display: flex;
-    margin-bottom: 2rem;
+.widget-title > label {
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--text-color);
 }
 
-/* Notification Card Content */
-.notification {
-    display: flex;
-    padding: 0.5rem 1.5rem;
-    background-color: alpha(@background, 0.35);
+.widget-title > button {
+  background: alpha(@color1, 0.55);
+  color: var(--text-color);
+  border: 1px solid alpha(@color4, 0.45);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: bold;
 }
 
-.image {
-    all: revert;
-    min-width: 100%; /* Match the size you set in config.json */
-    min-height: 100%;
-    margin-right: 2rem;
+.widget-title > button:hover {
+  background: alpha(@color4, 0.65);
 }
 
-/* Headers */
-.summary {
-    font-weight: bold;
-}
-
-.body {
-    font-weight: normal;
-}
-
-/* --- DND Widget Layout --- */
 .widget-dnd {
-    display: flex;
-    flex-direction: row; /* Put label and switch side-by-side */
-    justify-content: space-between;
-    align-items: center;
+  background: alpha(@background, 0.45);
+  border: 1px solid alpha(@color8, 0.35);
+  border-radius: var(--border-radius);
 }
 
-/* The actual toggle background (The "Track") */
+.widget-dnd > label {
+  color: var(--text-color);
+  font-size: 13px;
+  font-weight: bold;
+}
+
 .widget-dnd > switch {
-    background: @background;
-    border-radius: 12px;
-    min-width: 20px; /* REQUIRED: Give it width */
-    min-height: 20px; /* REQUIRED: Give it height */
+  background: alpha(@color8, 0.45);
+  border: 1px solid alpha(@color4, 0.35);
+  border-radius: 12px;
 }
 
-/* The toggle background when ON */
 .widget-dnd > switch:checked {
-    background: @color4; /* Green when active */
+  background: @color4;
 }
 
-/* The moving circle (The "Slider") */
 .widget-dnd > switch slider {
-    background: white;
-    min-width: 20px; /* REQUIRED */
-    min-height: 20px; /* REQUIRED */
-    margin: 2px;
-    border-radius: 50%;
+  background: @foreground;
+  border-radius: 12px;
+}
+
+/* --- Quick Actions (Buttons Grid) --- */
+.widget-buttons-grid {
+  background: alpha(@background, 0.45);
+  border: 1px solid alpha(@color8, 0.35);
+  border-radius: var(--border-radius);
+  padding: 6px;
+}
+
+.widget-buttons-grid flowboxchild > button {
+  background: alpha(@color1, 0.35);
+  color: var(--text-color);
+  border: 1px solid alpha(@color4, 0.25);
+  border-radius: 6px;
+  padding: 8px 0;
+  margin: 3px;
+  font-size: 16px;
+}
+
+.widget-buttons-grid flowboxchild > button:hover {
+  background: alpha(@color4, 0.55);
+  border-color: @color6;
+}
+
+.widget-buttons-grid flowboxchild > button.toggle:checked {
+  background: @color4;
+  color: @background;
+  border-color: @color6;
+}
+
+/* --- MPRIS --- */
+.widget-mpris {
+  padding: 2px;
+}
+
+.widget-mpris .widget-mpris-player {
+  background: alpha(@background, 0.65);
+  border: 1px solid alpha(@color4, 0.3);
+  border-radius: var(--border-radius);
+  margin: 4px 2px;
+  padding: 8px;
+}
+
+.widget-mpris .widget-mpris-title {
+  font-weight: bold;
+  font-size: 13px;
+  color: var(--text-color);
+}
+
+.widget-mpris .widget-mpris-subtitle {
+  font-size: 11px;
+  color: var(--text-color-muted);
+}
+
+/* --- Notification Groups --- */
+.notification-group {
+  background: transparent;
+  margin: 4px 0;
+}
+
+.notification-group .notification-group-headers {
+  color: var(--text-color);
+  margin: 4px 6px;
+}
+
+.notification-group .notification-group-header {
+  font-weight: bold;
+  font-size: 12px;
+  color: @color6;
+}
+
+.notification-group.critical .notification-group-header {
+  color: var(--noti-critical-accent);
+}
+
+.notification-group.low .notification-group-header {
+  color: var(--text-color-muted);
+}
+
+/* --- Notification Cards --- */
+.notification-row {
+  outline: none;
+  margin: 3px 0;
+}
+
+.notification-row .notification-background {
+  padding: 2px 4px;
+}
+
+.notification-row .notification-background .notification {
+  background: var(--noti-bg-color);
+  color: var(--text-color);
+  border: 1px solid var(--noti-border-color);
+  border-left: 3px solid @color4;
+  border-radius: var(--border-radius);
+  padding: 0;
+}
+
+/* Tier 1: Meus Chamados Tiflux / Críticos */
+.notification-row .notification-background .notification.critical {
+  background: alpha(@background, 0.92);
+  border: 1px solid alpha(#ff5555, 0.65);
+  border-left: 4px solid var(--noti-critical-accent);
+}
+
+/* Tier 2: Normal (Antigravity, Discord, Nina, Sistema) */
+.notification-row .notification-background .notification.normal {
+  border-left: 3px solid @color6;
+}
+
+/* Tier 3: Outros Chamados Tiflux (Silenciados no Control Center) */
+.notification-row .notification-background .notification.low {
+  background: var(--noti-bg-low-color);
+  border: 1px solid alpha(@color8, 0.35);
+  border-left: 3px solid @color8;
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+  padding: 8px 10px;
+  border-radius: var(--border-radius);
+  background: transparent;
+  color: var(--text-color);
+}
+
+.notification-row .notification-background .notification .notification-default-action:hover {
+  background: var(--noti-bg-hover-color);
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .image {
+  border-radius: 6px;
+  margin-right: 10px;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
+  font-weight: bold;
+  font-size: 13px;
+  color: var(--text-color);
+}
+
+.notification-row .notification-background .notification.critical .notification-default-action .notification-content .text-box .summary {
+  color: #ff7b7b;
+}
+
+.notification-row .notification-background .notification.low .notification-default-action .notification-content .text-box .summary {
+  color: var(--text-color-muted);
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
+  font-size: 11px;
+  color: var(--text-color-muted);
+  margin-right: 16px;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
+  font-size: 12px;
+  color: alpha(@foreground, 0.88);
+  margin-top: 2px;
+}
+
+.notification-row .notification-background .notification.low .notification-default-action .notification-content .text-box .body {
+  color: var(--text-color-muted);
+}
+
+/* --- Actions & Close Button --- */
+.notification-row .notification-background .notification .notification-action > button {
+  background: alpha(@color1, 0.45);
+  color: var(--text-color);
+  border-top: 1px solid alpha(@color4, 0.25);
+  border-radius: 0 0 var(--border-radius) var(--border-radius);
+  padding: 6px;
+}
+
+.notification-row .notification-background .notification .notification-action > button:hover {
+  background: alpha(@color4, 0.55);
+}
+
+.close-button {
+  background: alpha(@color1, 0.75);
+  color: var(--text-color);
+  border-radius: 100%;
+  margin: 6px;
+  padding: 0;
+  min-width: 20px;
+  min-height: 20px;
+}
+
+.close-button:hover {
+  background: var(--noti-critical-accent);
+  color: @background;
+}
+
+/* --- Floating Popups --- */
+.floating-notifications .notification {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
