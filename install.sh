@@ -66,6 +66,7 @@ PKGS=(
     "ly"
     "jq"
     "btop"
+    "rsync"
     
     # --- Audio & Network ---
     "pipewire"
@@ -313,6 +314,46 @@ enable_services() {
     sudo systemctl enable --now docker
 }
 
+configure_pacman_boot_protection() {
+    log "Configuring pacman boot protection..."
+
+    # 1. Protect linux-lts and linux-lts-headers from automatic upgrades
+    if grep -qE "^IgnorePkg\s*=" /etc/pacman.conf; then
+        if ! grep -qE "^IgnorePkg\s*=.*\blinux-lts\b" /etc/pacman.conf; then
+            sudo sed -i -E 's/^(IgnorePkg\s*=.*)/\1 linux-lts linux-lts-headers/' /etc/pacman.conf
+            log "Appended linux-lts and linux-lts-headers to IgnorePkg in /etc/pacman.conf."
+        fi
+    elif grep -qE "^#IgnorePkg\s*=" /etc/pacman.conf; then
+        sudo sed -i -E 's/^#IgnorePkg\s*=.*/IgnorePkg   = linux-lts linux-lts-headers/' /etc/pacman.conf
+        log "Enabled IgnorePkg for linux-lts and linux-lts-headers in /etc/pacman.conf."
+    else
+        echo "IgnorePkg   = linux-lts linux-lts-headers" | sudo tee -a /etc/pacman.conf > /dev/null
+        log "Added IgnorePkg for linux-lts and linux-lts-headers to /etc/pacman.conf."
+    fi
+
+    # 2. Create pacman hook to back up /boot to /.bootbackup (inside Btrfs) before kernel upgrades
+    sudo mkdir -p /etc/pacman.d/hooks
+    sudo tee /etc/pacman.d/hooks/04-boot-backup.hook > /dev/null <<'EOF'
+[Trigger]
+Operation = Upgrade
+Operation = Install
+Operation = Remove
+Type = Path
+Target = usr/lib/modules/*/vmlinuz
+
+[Action]
+Description = Fazendo backup de /boot para /.bootbackup...
+When = PreTransaction
+Depends = rsync
+Exec = /usr/bin/rsync -a --delete /boot/ /.bootbackup/
+EOF
+
+    if [ -d /boot ] && [ -n "$(ls -A /boot 2>/dev/null)" ]; then
+        sudo rsync -a --delete /boot/ /.bootbackup/
+        log "Synced initial /boot backup to /.bootbackup."
+    fi
+}
+
 install_cybergrub() {
     log "Installing CyberGRUB-2077 theme..."
     
@@ -403,6 +444,7 @@ if [ "$RUN_PACKAGES" = true ]; then
     check_yay
     install_packages
     enable_services
+    configure_pacman_boot_protection
 fi
 
 if [ "$RUN_STOW" = true ]; then
